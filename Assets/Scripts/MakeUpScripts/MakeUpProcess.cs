@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
-public class MakeUpProcess : MonoBehaviour, IDragHandler
+public class MakeUpProcess : MonoBehaviour, IDragHandler, IEndDragHandler
 {
     public Image brush;
     public Image shadows1;
@@ -20,10 +20,12 @@ public class MakeUpProcess : MonoBehaviour, IDragHandler
     float threshold = 1f;
     float fadeSpeed = 1f;
 
+    Vector3 startPosBrush;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
+        startPosBrush = brush.transform.position;
     }
 
     // Update is called once per frame
@@ -51,29 +53,38 @@ public class MakeUpProcess : MonoBehaviour, IDragHandler
     public void OnDrag(PointerEventData eventData)
     {
         Vector2 localPoint;
+        Camera cam = makeUpCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : makeUpCanvas.worldCamera;
 
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRectTransform, eventData.position, Camera.main, out localPoint))
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                canvasRectTransform, eventData.position, cam, out localPoint))
         {
             Vector2 clampedPosition = ClampToWindow(localPoint);
-            rectTransform.anchoredPosition = clampedPosition;
+            brush.rectTransform.anchoredPosition = clampedPosition;
+            Debug.Log("Drag...");
         }
     }
 
-    // Метод для корректного управления кистью
     private Vector2 ClampToWindow(Vector2 pos)
     {
         Vector2 minPosition = new Vector2(
-            canvasRectTransform.rect.xMin + rectTransform.rect.width * rectTransform.pivot.x,
-            canvasRectTransform.rect.yMin + rectTransform.rect.height * rectTransform.pivot.y);
+            canvasRectTransform.rect.xMin + brush.rectTransform.rect.width * brush.rectTransform.pivot.x,
+            canvasRectTransform.rect.yMin + brush.rectTransform.rect.height * brush.rectTransform.pivot.y);
 
         Vector2 maxPosition = new Vector2(
-            canvasRectTransform.rect.xMax - rectTransform.rect.width * (1 - rectTransform.pivot.x),
-            canvasRectTransform.rect.yMax - rectTransform.rect.height * (1 - rectTransform.pivot.y));
+            canvasRectTransform.rect.xMax - brush.rectTransform.rect.width * (1 - brush.rectTransform.pivot.x),
+            canvasRectTransform.rect.yMax - brush.rectTransform.rect.height * (1 - brush.rectTransform.pivot.y));
 
         float x = Mathf.Clamp(pos.x, minPosition.x, maxPosition.x);
         float y = Mathf.Clamp(pos.y, minPosition.y, maxPosition.y);
 
         return new Vector2(x, y);
+    }
+
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        brush.rectTransform.position = startPosBrush;
+        Debug.Log("Drag end...");
     }
 
     public void HandleFade(RectTransform targetPos, Image fadeImage, Image fadeImage2)

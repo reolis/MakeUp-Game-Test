@@ -3,25 +3,31 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class CreamProcess : MonoBehaviour, IDragHandler
+public class CreamProcess : MonoBehaviour, IDragHandler, IEndDragHandler
 {
     public GameObject cream;
     public Image acne;
     public RectTransform canvasRectTransform;
     public RectTransform rectTransform;
-    float threshold = 1f;
-    float fadeSpeed = 1f;
+    float threshold = 5f;
+    float fadeSpeed = 0.5f;
+
+    Vector3 startPosCream;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        startPosCream = cream.transform.position;
     }
 
     // Update is called once per frame
     void Update()
     {
-        HandleFade(acne.rectTransform, acne);
+        if (acne.color.a > 0)
+        {
+            HandleFade(acne.rectTransform, acne);
+            Debug.Log("Cleaning in progress...");
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -34,6 +40,12 @@ public class CreamProcess : MonoBehaviour, IDragHandler
             rectTransform.anchoredPosition = clampedPosition;
             cream.transform.rotation = Quaternion.Euler(0f, 0f, -45f);
         }
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        rectTransform.position = startPosCream;
+        cream.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
     }
 
     // Метод для корректного управления кистью
@@ -60,7 +72,7 @@ public class CreamProcess : MonoBehaviour, IDragHandler
         Vector3 brushWorldPos = rectTransform.position;
         Vector3 targetWorldPos = targetPos.position;
 
-        float distance = Vector3.Distance(targetWorldPos, brushWorldPos);
+        float distance = Vector2.Distance(targetWorldPos, brushWorldPos);
 
         if (distance <= threshold)
             alpha -= fadeSpeed * Time.deltaTime;

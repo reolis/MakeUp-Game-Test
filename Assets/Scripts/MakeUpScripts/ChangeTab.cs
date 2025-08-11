@@ -28,7 +28,6 @@ public class ChangeTab : MonoBehaviour
             {
                 Transform row = parent.GetChild(rowIndex);
 
-                int imagesInRow = row.GetComponentsInChildren<Image>().Length;
                 if (spriteIndex >= sprites.Length)
                 {
                     row.gameObject.SetActive(false);
@@ -43,6 +42,18 @@ public class ChangeTab : MonoBehaviour
                     if (spriteIndex < sprites.Length)
                     {
                         image.sprite = sprites[spriteIndex];
+
+                        if (sprites[spriteIndex].name.ToLower().Contains("lipstick"))
+                        {
+                            var rt = image.GetComponent<RectTransform>();
+                            rt.sizeDelta = new Vector2(11.072f, 15f);
+                        }
+                        else
+                        {
+                            var rt = image.GetComponent<RectTransform>();
+                            rt.sizeDelta = new Vector2(11.072f, 11.072f);
+                        }
+
                         spriteIndex++;
                     }
                     else

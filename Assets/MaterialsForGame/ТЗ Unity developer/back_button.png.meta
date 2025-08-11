@@ -323,7 +323,14 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      back_button_0: 909454856004693264
+      back_button_1: -4399668622466187505
+      back_button_2: -1743679578737738641
+      back_button_3: 3397728746564172430
+      back_button_4: -6777305856365886124
+      back_button_5: -8833623243977662553
+      back_button_6: 1804288766555956889
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
